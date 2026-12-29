@@ -1,0 +1,52 @@
+project:
+  name: dodo
+  target_phrases: ["dodo", "doe doe"]
+  phonetic_variation: doe_doe
+  language: en-US
+audio:
+  sample_rate: 16000
+  clip_seconds: 2.0
+  min_duration_seconds: 0.12
+  max_duration_seconds: 8.0
+data:
+  root: data
+  positive_train: data/positive/train
+  positive_val: data/positive/val
+  positive_test: data/positive/test
+  negative_train: data/negative/train
+  negative_val: data/negative/val
+  negative_test: data/negative/test
+  background: data/background
+  background_train: data/background/train
+  background_val: data/background/val
+  background_test: data/background/test
+  speaker_metadata: data/speaker_metadata.csv
+  features: data/features
+  synthetic_positive_count: 3000
+  synthetic_validation_count: 400
+  synthetic_test_count: 400
+  negative_count: 6000
+  validation_negative_count: 1000
+  test_negative_count: 1000
+  seed: 20261230
+  split: [0.8, 0.1, 0.1]
+training:
+  steps: 20000
+  target_recall: 0.5
+  target_false_positives_per_hour: 0.5
+  max_negative_weight: 1500
+  batch_size_per_class: 32
+  augmentation_rounds: 1
+  model_type: dnn
+  layer_size: 128
+  device: gpu
+  checkpoint_every: 500
+  resume: true
+evaluation:
+  thresholds: [0.05, 0.1, 0.15, 0.2, 0.25, 0.3, 0.35, 0.4, 0.45, 0.5, 0.6, 0.7, 0.8]
+  default_threshold: 0.5
+  false_positive_audio_hours: 5.5
+paths:
+  piper_model: assets/en_US-libritts_r-medium.pt
+  piper_config: assets/en_US-libritts_r-medium.pt.json
+  output: artifacts

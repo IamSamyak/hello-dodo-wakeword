@@ -1,0 +1,11 @@
+# Hello Dodo Android integration contract
+
+Deliver `dodo.onnx`, `model_metadata.json`, and the openWakeWord frontend assets/implementation version as a versioned model bundle. The ONNX file here is the wake-word classifier; it is not a standalone waveform-to-score network. It expects float32 embedding windows shaped `[batch, 16, 96]`. Use the openWakeWord frontend that matches the exported model to transform audio and maintain rolling embeddings. Do not feed raw PCM directly into this classifier.
+
+Capture microphone audio continuously as mono PCM and resample to 16 kHz with a proper anti-aliasing resampler. Feed frames in 80 ms multiples (1,280 samples at 16 kHz); the model can accept longer multiples, with the tradeoff of increased detection latency. Keep the frontend's embedding history across frame calls. The upstream Python inference API returns one score per frame; compare the score against the threshold selected from real validation, not an assumed universal 0.5.
+
+Use a small activation policy around the score: require a calibrated threshold crossing, impose a cooldown after triggering, and suppress repeated triggers while the score remains above threshold. Tune cooldown and hysteresis with real Hello Dodo sessions; do not hardcode a production value based only on synthetic evaluation. Handle Android audio focus, route changes, permissions, lifecycle, and sample-rate changes in the host app.
+
+ONNX Runtime publishes the `com.microsoft.onnxruntime:onnxruntime-android` AAR for Android Java/Kotlin applications. Its compatibility reference lists Android support, and the model is exported at opset 13; still pin a specific Android Runtime artifact in Hello Dodo and verify the exported model, frontend, ABI, and minimum API level on actual devices. NNAPI acceleration is optional and should be benchmarked against CPU because unsupported operators can fall back or partition. Measure CPU use, memory, latency, false triggers, and missed triggers on representative phones. Keep microphone processing on-device and avoid uploading recordings without explicit user consent.
+
+This repository does not implement the Android app. The integration owner should verify the model input names/shapes in `model_metadata.json`, package matching frontend assets, and run a device acceptance suite before release.

@@ -1,0 +1,19 @@
+[build-system]
+requires = ["setuptools>=69", "wheel"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "dodo-wakeword"
+version = "0.1.0"
+description = "Reproducible openWakeWord training pipeline for Dodo"
+requires-python = ">=3.12,<3.13"
+dependencies = ["numpy==1.26.4", "scipy==1.15.2", "soundfile==0.13.1", "librosa==0.10.2.post1", "PyYAML==6.0.2", "onnx==1.17.0", "onnxruntime==1.20.1", "scikit-learn==1.6.1", "torchinfo==1.8.0", "torchmetrics==1.6.1", "tqdm==4.67.1", "requests==2.32.3"]
+
+[project.optional-dependencies]
+dev = ["pytest==8.3.5"]
+
+[tool.setuptools.packages.find]
+where = ["src"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
